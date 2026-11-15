@@ -31,6 +31,7 @@ main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{display
 .bank-mtb{background:#168447;color:#fff;border-color:#168447}
 .bank-truemoney{background:#fff;color:#e32935;border-color:#e8d9a5}
 .bank-aplus{background:#7137a8;color:#fff;border-color:#7137a8}
+.bank-yoma{background:#d92332;color:#fff;border-color:#d92332}
 
 .preview{background:#292b27;color:white;border-radius:14px;padding:15px}.preview .big{font-size:30px;color:var(--gold);font-weight:850;line-height:1.2;margin:5px 0 10px}.preview-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff20;padding-top:8px;margin-top:8px;font-size:12px}.preview-row span{color:#c7cbc2}
 .primary{width:100%;border:0;border-radius:11px;background:var(--gold);color:#252724;padding:13px;font-weight:850;font-size:14px;margin-top:12px}.notice{padding:10px 12px;border-radius:10px;font-size:12px;margin-top:10px;display:none}.notice.show{display:block}.notice.ok{background:#eaf6ef;color:#17613e}.notice.err{background:#fff0ef;color:#a11e17}.notice.info{background:#eef3f6;color:#36536a}
@@ -177,7 +178,7 @@ const API={
  movement:'https://script.google.com/macros/s/AKfycbzMqNdgEgGQhI3gIUxK5op5z3PMJw069pmiU_PzhOuhM834XNqIUQZMWiQbV08CuTqzYg/exec',
  loan:'https://script.google.com/macros/s/AKfycbwPNTZ7fv5bkv8vcSOdhZARB33C43AI-ezSgLpWEJLFtf2ewnMcKnMXuBGrecQWDD7I3Q/exec'
 };
-const BANKS=['KBZ','Wave','Aya','CB','UAB','MTB','Truemoney','Aplus'];
+const BANKS=['KBZ','Wave','Aya','CB','UAB','MTB','Truemoney','Aplus','Yoma'];
 const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' MMK';
 let serviceType='Cash In',direction='Cash In',selectedBank='KBZ',loanMode='Borrow',movementMode='Transfer',balances={},historyData=[],feeRequestToken=0,automaticFeeValue=null,customerSuggestions=[],suggestionFocus=null;
 function num(v){const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:NaN}
@@ -309,10 +310,10 @@ async function loadCustomerSuggestions(){
   }
 }
 
-function normalizeBank(v){let x=String(v||'').toLowerCase().replace(/[^a-z]/g,'');if(x.includes('true'))return'Truemoney';if(x.startsWith('aya'))return'Aya';if(x.startsWith('kbz'))return'KBZ';if(x.startsWith('wave'))return'Wave';if(x.startsWith('cb'))return'CB';if(x.startsWith('uab'))return'UAB';if(x.startsWith('mtb'))return'MTB';if(x.startsWith('aplus'))return'Aplus';return BANKS.find(b=>b.toLowerCase()===x)||''}
+function normalizeBank(v){let x=String(v||'').toLowerCase().replace(/[^a-z]/g,'');if(x.includes('true'))return'Truemoney';if(x.startsWith('aya'))return'Aya';if(x.startsWith('kbz'))return'KBZ';if(x.startsWith('wave'))return'Wave';if(x.startsWith('cb'))return'CB';if(x.startsWith('uab'))return'UAB';if(x.startsWith('mtb'))return'MTB';if(x.startsWith('aplus'))return'Aplus';if(x.startsWith('yoma'))return'Yoma';return BANKS.find(b=>b.toLowerCase()===x)||''}
 function fee(amount,type,bank){if(!Number.isFinite(amount)||amount<=0)return null;if(type==='Meter Bill')return 200;if(type==='Top Up'){const rates={Aya:2.5,Truemoney:3,MTB:.5};return rates[bank]==null?null:Math.round(amount*rates[bank]/100)}if(type==='Other')return null;if(amount<10000)return 0;if(type==='Cash In')return Math.ceil(amount/100000)*100;if(amount<=20000)return 100;if(amount<=30000)return 200;if(amount<=50000)return 300;if(amount<=100000)return 500;const tiers=[[150000,800],[200000,1000],[250000,1300],[300000,1500],[350000,1800],[400000,2000],[450000,2300],[500000,2500],[550000,2800],[600000,3000],[650000,3300],[700000,3500],[750000,3800],[800000,4000],[850000,4300],[900000,4500],[950000,4800],[1000000,5000],[1050000,5300],[1100000,5500],[1150000,5800],[1200000,6000],[1250000,6300],[1300000,6500],[1350000,6800],[1400000,7000],[1450000,7300],[1500000,7500]];if(amount<=1500000)return tiers.find(t=>amount<=t[0])[1];const rate=amount<3000000?500:amount<5000000?450:400;return Math.ceil((amount/100000*rate)/100)*100}
 function bankClass(bank){
-  return ({KBZ:'bank-kbz',Wave:'bank-wave',Aya:'bank-aya',CB:'bank-cb',UAB:'bank-uab',MTB:'bank-mtb',Truemoney:'bank-truemoney',Aplus:'bank-aplus'})[bank] || '';
+  return ({KBZ:'bank-kbz',Wave:'bank-wave',Aya:'bank-aya',CB:'bank-cb',UAB:'bank-uab',MTB:'bank-mtb',Truemoney:'bank-truemoney',Aplus:'bank-aplus',Yoma:'bank-yoma'})[bank] || '';
 }
 function buildBanks(){
   const topUpAllowed=['Aya','Truemoney','MTB'];
