@@ -3,6 +3,830 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a51f32">
+<title>LinLett | Service Desk</title>
+<style>  
+:root{--bg:#f3f4f1;--card:#fff;--ink:#242722;--muted:#70756d;--gold:#d0a557;--line:#e3e6df;--green:#17784e;--red:#b42318;--dark:#252724;--shadow:0 8px 28px #1c211b0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1280px;margin:auto;padding:18px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--dark);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:19px;letter-spacing:-1px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn,.navbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:10px 13px;font-weight:700}.btn.gold{background:var(--gold);border-color:var(--gold);color:#252724}.btn.danger{color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.sidebar{background:var(--dark);color:#fff;border-radius:18px;padding:14px;height:max-content;position:sticky;top:14px}.side-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#aeb2a9;padding:8px 10px}.nav{display:grid;gap:5px}.navbtn{width:100%;text-align:left;background:transparent;border-color:transparent;color:#d9ddd5;padding:11px 12px}.navbtn.active,.navbtn:hover{background:#3a3d36;color:#f4d58f;border-color:#55594e}.side-foot{border-top:1px solid #454940;margin-top:14px;padding:12px 9px 2px;color:#b8bcb3;font-size:11px}
+main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 14px}.pagehead h2{margin:0;font-size:21px}.pagehead p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);min-width:0}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+.card h3{font-size:14px;margin:0 0 13px}.muted{color:var(--muted)}.field{margin-bottom:13px;min-width:0}.field:last-child{margin-bottom:0}label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d8dcd4;border-radius:10px;background:#fff;color:var(--ink);outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d0a55724}textarea{resize:vertical;min-height:70px}.hint{font-size:11px;color:var(--muted);margin-top:5px}
+.choice-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.choice{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 8px;text-align:center;font-weight:750;color:var(--ink)}.choice small{display:block;color:var(--muted);font-weight:500;font-size:10px;margin-top:3px}.choice.active{border:2px solid var(--gold);background:#fff9eb;padding:10px 7px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:700;color:var(--ink)}.pill.active{background:#fff5dc;border-color:var(--gold)}
+.bank-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bank{border:2px solid transparent;border-radius:11px;padding:11px 6px;text-align:center;font-weight:800;letter-spacing:.15px;cursor:pointer;transition:transform .12s,box-shadow .12s,outline-color .12s}
+.bank:hover{transform:translateY(-1px);box-shadow:0 3px 10px #0002}
+.bank.active{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 1px #0002}
+.bank:disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.bank:disabled:hover{transform:none;box-shadow:none}
+/* Payment-channel brand colors stay consistent in both light and dark themes. */
+.bank-kbz,.bank-aya{background:#d92332;color:#fff;border-color:#d92332}
+.bank-wave{background:#fff;color:#0876d1;border-color:#d9e1eb}
+.bank-cb{background:#1264b5;color:#fff;border-color:#1264b5}
+.bank-uab{background:#171717;color:#fff;border-color:#171717}
+.bank-mtb{background:#168447;color:#fff;border-color:#168447}
+.bank-truemoney{background:#fff;color:#e32935;border-color:#e8d9a5}
+.bank-aplus{background:#7137a8;color:#fff;border-color:#7137a8}
+.bank-yoma{background:#d92332;color:#fff;border-color:#d92332}
+
+.preview{background:#292b27;color:white;border-radius:14px;padding:15px}.preview .big{font-size:30px;color:var(--gold);font-weight:850;line-height:1.2;margin:5px 0 10px}.preview-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff20;padding-top:8px;margin-top:8px;font-size:12px}.preview-row span{color:#c7cbc2}
+.primary{width:100%;border:0;border-radius:11px;background:var(--gold);color:#252724;padding:13px;font-weight:850;font-size:14px;margin-top:12px}.notice{padding:10px 12px;border-radius:10px;font-size:12px;margin-top:10px;display:none}.notice.show{display:block}.notice.ok{background:#eaf6ef;color:#17613e}.notice.err{background:#fff0ef;color:#a11e17}.notice.info{background:#eef3f6;color:#36536a}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px}.kpi .klabel{font-size:11px;color:var(--muted)}.kpi .kvalue{font-size:19px;font-weight:850;margin-top:5px;overflow-wrap:anywhere}.kpi.gold{background:#292b27;color:#fff;border-color:#292b27}.kpi.gold .klabel{color:#c7cbc2}.kpi.gold .kvalue{color:var(--gold)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:680px;background:#fff}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{background:#f7f8f5;color:#62685e;font-size:10px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0}tr:last-child td{border-bottom:0}.empty{text-align:center;color:var(--muted);padding:25px}
+.balance-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.balance-item{padding:12px;border:1px solid var(--line);border-radius:12px}.balance-item b{display:block;font-size:11px;color:var(--muted)}.balance-item strong{display:block;font-size:17px;margin-top:5px;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.split.single{grid-template-columns:1fr}.hidden{display:none!important}.right{text-align:right}.tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#f1f2ee;color:#60665d;font-size:10px;font-weight:750}
+.theme-dark{--bg:#151714;--card:#22251f;--ink:#f0f1eb;--muted:#b3b8ad;--line:#3a3f36;--shadow:0 8px 28px #0003;color-scheme:dark}.theme-dark input,.theme-dark select,.theme-dark textarea,.theme-dark .choice,.theme-dark .bank,.theme-dark .pill,.theme-dark table{background:#292d26;color:var(--ink);border-color:var(--line)}.theme-dark th{background:#30352c;color:#c7cbbf}.theme-dark .kpi{background:#22251f}.theme-dark .choice.active,.theme-dark .bank.active,.theme-dark .pill.active{background:#403722;color:#ffe4a6}.theme-dark .notice.ok{background:#20372a;color:#b4e4c5}.theme-dark .notice.err{background:#3b2525;color:#ffb9b3}.theme-dark .notice.info{background:#29333b;color:#c7e3f8}
+
+/* Automatic Christmas Day theme: red, champagne and warm ivory; active Dec 24–26 (Bangkok time). */
+body.theme-christmas{
+  --bg:#f7f0ed;--card:#fffdfb;--ink:#3a2527;--muted:#806d6d;
+  --gold:#d9b36c;--line:#eadbd7;--green:#a52b3b;--red:#a51f32;
+  --dark:#8f1f32;--shadow:0 8px 28px #7d1d2b12;
+  background:
+    radial-gradient(circle at 8% 5%,#ffffffd0 0 2px,transparent 3px),
+    radial-gradient(circle at 82% 12%,#f2d9d5b8 0 2px,transparent 3px),
+    linear-gradient(135deg,#fbf4f0,#f7e9e6 58%,#fff9f3);
+}
+body.theme-christmas .logo{background:#a51f32;color:#fff4df}
+body.theme-christmas .sidebar{background:linear-gradient(160deg,#a52236,#741a2b);border:1px solid #c65b68}
+body.theme-christmas .navbtn.active,
+body.theme-christmas .navbtn:hover{background:#c13b4d;color:#fff8ec;border-color:#df8990}
+body.theme-christmas .btn.gold,
+body.theme-christmas .primary{background:#a92337;border-color:#a92337;color:#fff}
+body.theme-christmas .btn:not(.gold){border-color:#e1c9c3}
+body.theme-christmas .preview,
+body.theme-christmas .kpi.gold{background:#8f1f32;border-color:#8f1f32}
+body.theme-christmas .preview .big,
+body.theme-christmas .kpi.gold .kvalue{color:#f3d89b}
+body.theme-christmas .choice.active,
+body.theme-christmas .pill.active{background:#f8e5e3;border-color:#b52b40;color:#8f1f32}
+body.theme-christmas .tag{background:#f4e3df;color:#8f1f32}
+body.theme-christmas th{background:#f6e8e4;color:#77303a}
+body.theme-christmas .save-modal-check{background:#f7e4e3;color:#a51f32}
+body.theme-christmas .save-modal-warning{background:#fbefcf;color:#75500e}
+body.theme-christmas .topbar{position:relative}
+body.theme-christmas .topbar:after{
+  content:"✦  MERRY CHRISTMAS  ✦";position:absolute;left:50%;top:-9px;
+  transform:translateX(-50%);font-size:10px;letter-spacing:.13em;
+  color:#a51f32;font-weight:850;white-space:nowrap;pointer-events:none;
+}
+
+@media(max-width:560px){body.theme-christmas .topbar:after{display:none}}
+
+
+/* Floating Christmas pendulum: fixed overlay; it never occupies layout space. */
+.christmas-hanger{display:none;position:fixed!important;z-index:1200;top:0;left:50%;width:0;height:0;transform:none!important;overflow:visible;pointer-events:none;}
+body.theme-christmas .christmas-hanger{display:block}
+.christmas-hanger .tree-swing{position:absolute;top:0;left:-58px;width:116px;height:132px;transform-origin:50% 0;transform:rotate(var(--tree-angle,0deg)) scale(var(--tree-scale,1));will-change:transform;pointer-events:none;filter:drop-shadow(0 7px 10px #24101c45);}
+.christmas-hanger svg{display:block;width:100%;height:100%;overflow:visible}
+@media(max-width:560px){.christmas-hanger{left:50%;right:auto;top:0}.christmas-hanger .tree-swing{left:-44px;width:88px;height:102px}}
+@media(prefers-reduced-motion:reduce){.christmas-hanger .tree-swing{animation:none!important}}
+
+/* Christmas Night: midnight navy with warm red and champagne accents. */
+body.theme-christmas-night{
+  --bg:#101827;--card:#1b2638;--ink:#f7f0e7;--muted:#c1bdc0;
+  --gold:#e8c477;--line:#3b4658;--green:#83c7a1;--red:#ff8790;
+  --dark:#751b30;--shadow:0 10px 30px #05091470;
+  background:
+    radial-gradient(circle at 12% 8%,#f4dca51c 0 2px,transparent 3px),
+    radial-gradient(circle at 80% 15%,#ffffff20 0 2px,transparent 3px),
+    linear-gradient(145deg,#0c1422,#18243a 58%,#241a2c);
+  color:var(--ink);
+}
+body.theme-christmas-night .card,
+body.theme-christmas-night .kpi,
+body.theme-christmas-night .balance-item,
+body.theme-christmas-night .save-modal-card,
+body.theme-christmas-night .save-modal-section{
+  background:#1b2638;color:#f7f0e7;border-color:#3b4658;
+}
+body.theme-christmas-night .sidebar{background:linear-gradient(160deg,#8d263c,#48172b);border:1px solid #a94b5c}
+body.theme-christmas-night .navbtn{color:#f0dfe0}
+body.theme-christmas-night .navbtn.active,
+body.theme-christmas-night .navbtn:hover{background:#a52c43;color:#fff4df;border-color:#d17b82}
+body.theme-christmas-night .btn,
+body.theme-christmas-night .btn:not(.gold){
+  background:#26344a!important;color:#fff4e7!important;border:1px solid #66758b!important;
+}
+body.theme-christmas-night .btn.gold,
+body.theme-christmas-night .primary{
+  background:#b52d45!important;color:#fff!important;border:1px solid #e18a91!important;
+}
+body.theme-christmas-night input,
+body.theme-christmas-night select,
+body.theme-christmas-night textarea,
+body.theme-christmas-night .choice,
+body.theme-christmas-night .pill,
+body.theme-christmas-night table{
+  background:#26344a;color:#f7f0e7;border-color:#526078;
+}
+body.theme-christmas-night input::placeholder,
+body.theme-christmas-night textarea::placeholder{color:#b7bdc8}
+body.theme-christmas-night .choice.active,
+body.theme-christmas-night .pill.active{
+  background:#553044;color:#ffe4b0;border-color:#e8c477;
+}
+body.theme-christmas-night th{background:#303e54;color:#f3d89b}
+body.theme-christmas-night .preview,
+body.theme-christmas-night .kpi.gold{background:#701e35;border-color:#a84b5c;color:#fff}
+body.theme-christmas-night .preview .big,
+body.theme-christmas-night .kpi.gold .kvalue{color:#f3d89b}
+body.theme-christmas-night .tag{background:#493044;color:#ffe4b0}
+body.theme-christmas-night .notice.ok{background:#1e4238;color:#b9f0d2}
+body.theme-christmas-night .notice.err{background:#512a38;color:#ffd0d0}
+body.theme-christmas-night .notice.info{background:#263d54;color:#d2e9ff}
+body.theme-christmas-night .save-modal-warning{background:#514326;color:#ffe7ad}
+body.theme-christmas-night .save-modal-check{background:#21483d;color:#b9f0d2}
+body.theme-christmas-night .topbar:after{color:#f3d89b}
+body.theme-christmas-night .suggestions{background:#1b2638;border-color:#e8c477}
+body.theme-christmas-night .suggestion-item{color:#f7f0e7}
+body.theme-christmas-night .suggestion-item:hover,
+body.theme-christmas-night .suggestion-item:focus{background:#303e54}
+body.theme-christmas-night .bank{filter:none}
+
+
+/* Post-save balance confirmation modal */
+.save-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:#10130fc9;backdrop-filter:blur(3px)}
+.save-modal.open{display:flex}
+.save-modal-card{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 80px #0005}
+.save-modal-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:15px}
+.save-modal-check{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#e6f5ec;color:#167348;font-size:22px;font-weight:900}
+.save-modal-head h3{margin:1px 0 3px;font-size:17px}.save-modal-head p{margin:0;color:var(--muted);font-size:12px}
+.save-modal-section{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.save-modal-section h4{margin:0 0 9px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.save-modal-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.save-modal-row:last-child{border-bottom:0}.save-modal-row strong{text-align:right;font-size:13px;overflow-wrap:anywhere}
+.save-modal-row .after{color:var(--green)}.save-modal-row .fee{color:#b17b18}
+.save-modal-warning{background:#fff5df;color:#75500e;border-radius:10px;padding:10px;font-size:12px;margin-top:10px}
+.theme-dark .save-modal-warning{background:#44371e;color:#ffe2a1}
+.save-modal-actions{display:flex;justify-content:flex-end;margin-top:15px}.save-modal-actions button{min-width:110px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;padding:9px}.side-label,.side-foot{display:none}.nav{grid-template-columns:repeat(3,minmax(0,1fr))}.navbtn{text-align:center;font-size:11px;padding:9px 5px}.span-8,.span-7,.span-5,.span-4,.span-3{grid-column:span 6}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.app{padding:10px}.topbar{align-items:flex-start}.brand h1{font-size:16px}.top-actions .btn{padding:8px;font-size:11px}.grid{gap:9px}.card{padding:12px}.span-8,.span-7,.span-6,.span-5,.span-4,.span-3{grid-column:span 12}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bank-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.balance-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pagehead h2{font-size:18px}.kpi .kvalue{font-size:16px}}
+
+.field{position:relative}
+.suggestions{position:absolute;z-index:30;top:calc(100% - 2px);left:0;right:0;max-height:230px;overflow:auto;background:var(--card);border:1px solid var(--gold);border-radius:10px;box-shadow:0 12px 28px #0002;padding:5px}
+.suggestions.hidden{display:none}
+.suggestion-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:7px}
+.suggestion-item:hover,.suggestion-item:focus{background:var(--bg);outline:none}
+.suggestion-item strong{font-weight:750}
+.suggestion-item small{color:var(--muted);white-space:nowrap}
+.suggestion-empty{padding:10px;color:var(--muted);font-size:12px}
+
+
+/* Festive arrival surprise */
+.arrival-surprise{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(9,24,17,.76);backdrop-filter:blur(7px);overflow:hidden}
+.arrival-surprise.show{display:flex;animation:arrivalFade .35s ease-out}
+.arrival-card{position:relative;z-index:2;width:min(440px,100%);padding:34px 26px 26px;text-align:center;border:1px solid #e7c879;border-radius:26px;background:radial-gradient(circle at 50% 0%,#fff8e5 0,#fff 58%,#f5f0e4 100%);color:#244432;box-shadow:0 24px 90px #0008;animation:arrivalPop .65s cubic-bezier(.16,1.3,.35,1) both}
+.arrival-card:before,.arrival-card:after{content:'✦';position:absolute;color:#d5a83e;font-size:25px;animation:twinkle 1.3s ease-in-out infinite alternate}
+.arrival-card:before{top:17px;left:22px}.arrival-card:after{right:22px;bottom:18px;animation-delay:.4s}
+.arrival-icon{font-size:48px;line-height:1.2;margin-bottom:8px;filter:drop-shadow(0 5px 5px #d5a83e55)}
+.arrival-card h2{font-family:Georgia,serif;font-size:clamp(27px,6vw,38px);line-height:1.1;margin:8px 0;color:#a62639}
+.arrival-card p{font-size:14px;color:#536a59;margin:10px 0 20px}
+.arrival-card button{border:0;border-radius:999px;padding:11px 25px;background:linear-gradient(135deg,#b52c3b,#8d1f30);color:#fff;font-weight:800;box-shadow:0 5px 16px #8d1f3044}
+.arrival-glitter{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.arrival-glitter i{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);border-radius:var(--shape);background:var(--spark);box-shadow:0 0 10px var(--spark);opacity:0;animation:glitterBlast var(--duration) cubic-bezier(.12,.7,.25,1) var(--delay) forwards}
+@keyframes arrivalFade{from{opacity:0}to{opacity:1}}
+@keyframes arrivalPop{0%{opacity:0;transform:scale(.55) rotate(-5deg)}75%{transform:scale(1.04) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes glitterBlast{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}8%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.1) rotate(720deg)}}
+@keyframes twinkle{from{opacity:.35;transform:scale(.75) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(25deg)}}
+@media(prefers-reduced-motion:reduce){.arrival-surprise.show,.arrival-card,.arrival-glitter i{animation:none!important}.arrival-glitter i{display:none}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="christmas-hanger" id="christmasHanger" aria-hidden="true">
+  <div class="tree-swing">
+   <svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+    <path d="M50 0V13" stroke="#b78b43" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M45 13Q50 7 55 13" fill="none" stroke="#d7b56f" stroke-width="2.5"/>
+    <path d="M50 14L31 39H40L22 60H38L17 83H83L62 60H78L60 39H69Z" fill="#176b43" stroke="#0d4c31" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M50 17L35 39H43L27 59H42L23 80H77L58 59H73L57 39H65Z" fill="#238553" opacity=".78"/>
+    <path d="M45 82H55V98H45Z" fill="#8b542e" stroke="#68401f" stroke-width="1.5"/>
+    <path d="M31 39Q50 48 69 39M23 60Q50 70 77 60M18 82Q50 91 82 82" fill="none" stroke="#d8e7bf" stroke-width="1.7" opacity=".8"/>
+    <circle cx="49" cy="29" r="4.1" fill="#d7a83f" stroke="#ffe8a1" stroke-width="1"/>
+    <circle cx="36" cy="49" r="4.2" fill="#c82d43" stroke="#ffb6b6" stroke-width="1"/>
+    <circle cx="61" cy="48" r="4.1" fill="#d7a83f" stroke="#ffe8a1" stroke-width="1"/>
+    <circle cx="48" cy="61" r="4.3" fill="#c82d43" stroke="#ffb6b6" stroke-width="1"/>
+    <circle cx="69" cy="70" r="4.2" fill="#d7a83f" stroke="#ffe8a1" stroke-width="1"/>
+    <circle cx="31" cy="73" r="4.1" fill="#c82d43" stroke="#ffb6b6" stroke-width="1"/>
+    <path d="M50 4L52 8L57 8.5L53.5 11.5L54.5 16L50 13.5L45.5 16L46.5 11.5L43 8.5L48 8Z" fill="#f2cf75" stroke="#b78b43" stroke-width=".8"/>
+   </svg>
+  </div>
+ </div>
+ <div class="brand"><div class="logo">LL</div><div><h1>LinLett Service Desk</h1><p>Money transfer · Payments · Internal balances</p></div></div>
+ <div class="top-actions"><a class="btn" href="https://script.google.com/macros/s/AKfycbxgdC_BYGZi-M2tpFKh6F2SeKoHzKrZ4RQNWNqqFl1P14uBMacgmFIGQLo1p7cfP08C/exec" target="_blank" rel="noopener">Dashboard ↗</a><button class="btn" id="baseThemeBtn">☾ Christmas Night</button><button class="btn" id="refreshBtn">↻ Refresh</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar"><div class="side-label">Workspace</div><nav class="nav">
+<button class="navbtn active" data-page="service">＋ New Service</button>
+<button class="navbtn" data-page="internal">⇄ Internal Movement</button>
+<button class="navbtn" data-page="balances">▦ Balances</button>
+<button class="navbtn" data-page="loan">↗ Quick Loan</button>
+<button class="navbtn" data-page="history">◷ Customer History</button>
+</nav><div class="side-foot">LinLett · Operations workspace<br>Balances update through your Google Sheets APIs.</div></aside>
+<main>
+<section class="page active" id="page-service">
+ <div class="pagehead"><div><h2>New service transaction</h2><p>Record customer services and preview fees before saving.</p></div><span class="tag">CUSTOMER SERVICE</span></div>
+ <div class="grid">
+  <div class="card span-8">
+   <h3>1. Service details</h3>
+   <div class="field"><label>Service type</label><div class="choice-grid" id="serviceTypes">
+    <button class="choice active" data-service="Cash In">Cash In<small>Cash received</small></button><button class="choice" data-service="Cash Out">Cash Out<small>Cash paid</small></button><button class="choice" data-service="Top Up">Top Up<small>Mobile top-up</small></button><button class="choice" data-service="Meter Bill">Meter Bill<small>Bill payment</small></button><button class="choice" data-service="Other">Other<small>Manual fee</small></button>
+   </div></div>
+   <div class="split">
+    <div class="field"><label for="customerName">Customer name</label><input id="customerName" placeholder="Customer name" autocomplete="off"><div id="nameSuggestions" class="suggestions hidden" role="listbox" aria-label="Matching customer names"></div></div>
+    <div class="field"><label for="phone">Phone number</label><input id="phone" placeholder="(+959) 261-427-783" inputmode="tel" autocomplete="off"><div id="phoneSuggestions" class="suggestions hidden" role="listbox" aria-label="Matching phone numbers"></div><div class="hint">Required · Enter 1–11 digits after +959</div></div>
+   </div>
+   <div class="field"><label for="amount">Amount (MMK)</label><input id="amount" inputmode="decimal" placeholder="0"><div class="hint">Commas are formatted automatically.</div></div>
+   <div class="field"><label>Payment channel</label><div class="bank-grid" id="banks"></div><div class="hint" id="bankHint">Choose the payment channel used for this transaction.</div></div>
+   <div class="field hidden" id="directionField"><label>Customer payment method</label><div class="pills"><button class="pill active" data-direction="Cash In">Cash In · Physical cash</button><button class="pill" data-direction="Cash Out">Cash Out · Bank transfer</button></div><div class="hint">For Top Up/Meter Bill, Cash Out assumes the same bank is used to receive and pay, so the net balance movement is zero. Other uses this choice to determine whether cash or bank balance changes.</div></div>
+   <div class="field"><label for="note">Note <span class="muted">(optional)</span></label><textarea id="note" placeholder="Reference or short note"></textarea></div>
+  </div>
+  <div class="card span-4">
+   <h3>2. Service fee</h3>
+   <div class="field"><label for="overrideFee">Manual service fee (MMK)</label><input id="overrideFee" inputmode="numeric" placeholder="Leave blank for automatic fee"><div class="hint">Enter 0 to waive the fee.</div></div>
+   <div class="preview"><div class="muted" style="color:#c7cbc2;font-size:11px">Service fee to collect</div><div class="big" id="feePreview">— MMK</div><div class="preview-row"><span>Service</span><b id="servicePreview">Cash In</b></div><div class="preview-row"><span>Amount</span><b id="amountPreview">—</b></div><div class="preview-row"><span>Channel</span><b id="channelPreview">KBZ</b></div><div class="preview-row"><span>Fee type</span><b id="feeTypePreview">Automatic</b></div></div>
+   <button class="primary" id="saveService">Save customer transaction</button><div class="notice" id="serviceNotice"></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-internal">
+ <div class="pagehead"><div><h2>Internal movement</h2><p>Move funds between Cash and bank accounts, or record business expenses.</p></div><span class="tag">NOT A CUSTOMER TRANSACTION</span></div>
+ <div class="grid">
+  <div class="card span-7">
+   <h3>Movement details</h3>
+   <div class="field"><label>Movement type</label><div class="pills"><button type="button" class="pill active" data-movement-mode="Transfer">Transfer</button><button type="button" class="pill" data-movement-mode="Spending">Spending</button><button type="button" class="pill" data-movement-mode="Add cash">Add cash</button></div><div class="hint" id="movementModeHint">Transfer moves money between Cash and a bank account, or between two different bank accounts. Add cash increases one selected account.</div></div>
+   <div class="field"><label for="moveAmount">Amount (MMK)</label><input id="moveAmount" inputmode="numeric" placeholder="0"></div>
+   <div class="split" id="moveAccountsGrid">
+    <div class="field"><label for="moveFrom" id="moveFromLabel">From account</label><select id="moveFrom"></select></div>
+    <div class="field" id="moveToField"><label for="moveTo">To account</label><select id="moveTo"></select></div>
+   </div>
+   <div class="field"><label for="moveNote">Note</label><textarea id="moveNote" placeholder="e.g. Cash used for shop expenses"></textarea></div>
+   <button class="primary" id="saveMovement">Save transfer</button><div class="notice" id="movementNotice"></div>
+  </div>
+  <div class="card span-5"><h3>How it changes balances</h3><div class="muted" id="movementExplanation">Transfer: the source account decreases and the destination account increases. Choose Cash and a bank account in either direction.</div><div class="notice info show" style="margin-top:14px">Spending subtracts from one selected account only. Add cash increases one selected Cash or bank account. Neither creates a customer transaction or changes service transaction counts.</div></div>
+  <div class="card span-12"><div class="split" style="align-items:center;margin-bottom:12px"><div><h3 style="margin:0">Internal movement history</h3><div class="muted" style="font-size:12px">Separate record of every saved Transfer and Spending activity.</div></div><button class="btn" id="movementHistoryRefresh" type="button">Refresh history</button></div><div class="table-wrap"><table><thead><tr><th>Date / Time</th><th>Type</th><th>Amount</th><th>From</th><th>To</th><th>Cash Before → After</th><th>Bank</th><th>Bank Before → After</th><th>Note</th></tr></thead><tbody id="movementHistoryRows"><tr><td colspan="9" class="empty">Open Internal Movement or refresh to load history.</td></tr></tbody></table></div><div class="notice" id="movementHistoryNotice"></div></div>
+ </div>
+</section>
+
+<section class="page" id="page-balances">
+ <div class="pagehead"><div><h2>Balances</h2><p>Current cash and e-wallet / bank balances.</p></div><button class="btn" id="balanceRefresh">Refresh balances</button></div>
+ <div class="grid">
+  <div class="card span-12"><div class="kpis">
+   <div class="kpi"><div class="klabel">Cash on hand</div><div class="kvalue" id="cashBalance">—</div></div>
+   <div class="kpi gold"><div class="klabel">Total in bank</div><div class="kvalue" id="bankTotal">—</div></div>
+   <div class="kpi"><div class="klabel">Grand total</div><div class="kvalue" id="grandTotal">—</div></div>
+   <div class="kpi"><div class="klabel">QuickLoan available</div><div class="kvalue" id="loanAvailable">—</div></div>
+  </div></div>
+  <div class="card span-12"><h3>Account balances</h3><div class="balance-list" id="balanceList"></div><div class="notice" id="balanceNotice"></div></div>
+ </div>
+</section>
+
+<section class="page" id="page-loan">
+ <div class="pagehead"><div><h2>QuickLoan</h2><p>Borrowing adds principal to KBZ; repayment deducts principal plus accrued interest.</p></div><span class="tag">KBZ LINKED</span></div>
+ <div class="grid">
+  <div class="card span-5"><h3>Loan position</h3><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="klabel">Loan limit</div><div class="kvalue" id="loanLimit">—</div></div><div class="kpi"><div class="klabel">Outstanding principal</div><div class="kvalue" id="loanCurrent">—</div></div><div class="kpi"><div class="klabel">Estimated accrued interest</div><div class="kvalue" id="loanInterestEstimate">—</div></div><div class="kpi"><div class="klabel">Annual interest rate</div><div class="kvalue">15%</div></div></div><div class="kpi gold" style="margin-top:10px"><div class="klabel">Available to borrow</div><div class="kvalue" id="loanAvailableLarge">—</div></div></div>
+  <div class="card span-7"><h3>Borrow or repay</h3><div class="pills" style="margin-bottom:13px"><button class="pill active" data-loan="Borrow">Borrow</button><button class="pill" data-loan="Repay">Repay</button></div><div class="field"><label for="loanAmount">Principal amount (MMK)</label><input id="loanAmount" inputmode="numeric" placeholder="0"></div><div class="muted" style="font-size:12px;line-height:1.55;margin:8px 0 12px">Interest: 15% per year, calculated daily (365-day basis). Minimum one day interest per borrowing. On repayment, enter the principal amount to reduce; accrued interest is added automatically to the KBZ deduction.</div><button class="primary" id="saveLoan">Confirm borrowing</button><div class="notice" id="loanNotice"></div></div>
+ </div>
+</section>
+
+<section class="page" id="page-history">
+ <div class="pagehead"><div><h2>Customer history</h2><p>Customer transactions from ServiceDetail only. Internal movements are excluded.</p></div><button class="btn" id="historyRefresh">Refresh history</button></div>
+ <div class="card"><div class="split" style="margin-bottom:12px"><div class="field"><label for="historySearch">Search name or phone</label><input id="historySearch" placeholder="Search…"></div><div class="field"><label for="historyDate">Date filter</label><input id="historyDate" type="date"></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Service</th><th>Channel</th><th>Amount</th><th>Fee</th><th>Action</th></tr></thead><tbody id="historyRows"><tr><td colspan="8" class="empty">Load history to view transactions.</td></tr></tbody></table></div><div class="notice" id="historyNotice"></div></div>
+</section>
+</main>
+</div>
+</div>
+
+<div class="save-modal" id="saveSummaryModal" role="dialog" aria-modal="true" aria-labelledby="saveSummaryTitle">
+ <div class="save-modal-card">
+  <div class="save-modal-head"><div class="save-modal-check">✓</div><div><h3 id="saveSummaryTitle">Saved successfully</h3><p id="saveSummarySubtitle">The backend confirmed the update.</p></div></div>
+  <div class="save-modal-section"><h4>Balance changes</h4><div id="saveSummaryBalances"></div></div>
+  <div class="save-modal-section"><h4>Transaction details</h4><div id="saveSummaryDetails"></div></div>
+  <div id="saveSummaryWarning" class="save-modal-warning hidden"></div>
+  <div class="save-modal-actions"><button class="btn gold" id="closeSaveSummary">Done</button></div>
+ </div>
+</div>
+
+<div class="arrival-surprise" id="arrivalSurprise" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
+  <div class="arrival-glitter" id="arrivalGlitter" aria-hidden="true"></div>
+  <div class="arrival-card">
+    <div class="arrival-icon" aria-hidden="true">🎄✨🎁</div>
+    <h2 id="arrivalTitle">Merry Christmas!</h2>
+    <p>A little sparkle to brighten your day.<br>Wishing you joy, peace and a wonderful season!</p>
+    <button type="button" id="arrivalClose">Let’s go ✨</button>
+  </div>
+</div>
+
+<script>
+/* LinLett single-page operations UI.
+   API endpoint URLs and action names are kept in one place for easy deployment updates. */
+const API={
+ service:'https://script.google.com/macros/s/AKfycbxGg6jvPbklCOXtVX2ZLj-Kp7UBvyROAZDjXBzL3tqParwgkIu_g5sFHFVtNJK7jbW-/exec',
+ channel:'https://script.google.com/macros/s/AKfycbzME_VqI34k9EkqofxBFyD9MxaEST8cOVaCsTb1xCNDzJ1Dpu2NzjeD1K2Uwt9P7eNkjg/exec',
+ cash:'https://script.google.com/macros/s/AKfycbxwmYdfjO6Ue1lA1fJ1GfW9LdRVWStSHy-7ZHc0JKu7IhcsSuNZCUcHnSchW-HUIKBa/exec',
+ movement:'https://script.google.com/macros/s/AKfycbzMqNdgEgGQhI3gIUxK5op5z3PMJw069pmiU_PzhOuhM834XNqIUQZMWiQbV08CuTqzYg/exec',
+ loan:'https://script.google.com/macros/s/AKfycbwPNTZ7fv5bkv8vcSOdhZARB33C43AI-ezSgLpWEJLFtf2ewnMcKnMXuBGrecQWDD7I3Q/exec'
+};
+const BANKS=['KBZ','Wave','Aya','CB','UAB','MTB','Truemoney','Aplus','Yoma'];
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' MMK';
+let serviceType='Cash In',direction='Cash In',selectedBank='KBZ',loanMode='Borrow',movementMode='Transfer',balances={},historyData=[],feeRequestToken=0,automaticFeeValue=null,customerSuggestions=[],suggestionFocus=null;
+function num(v){const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:NaN}
+function fmtInput(v){let x=String(v??'').replace(/[^\d]/g,'');return x.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function formatNumberField(el){
+  if(!el)return;
+  const raw=el.value, start=el.selectionStart??raw.length;
+  const digitsBefore=(raw.slice(0,start).match(/\d/g)||[]).length;
+  const formatted=fmtInput(raw);
+  if(formatted!==raw){
+    el.value=formatted;
+    let pos=0,count=0;
+    while(pos<formatted.length&&count<digitsBefore){if(/\d/.test(formatted[pos]))count++;pos++;}
+    try{el.setSelectionRange(pos,pos)}catch(_){}
+  }
+}
+function jsonp(url,params={},timeout=25000){return new Promise((resolve,reject)=>{const cb='llcb_'+Date.now()+'_'+Math.random().toString(36).slice(2);let done=false;const s=document.createElement('script');const timer=setTimeout(()=>finish(new Error('API timeout. Check deployment and retry only after checking balances.')),timeout);function finish(err,data){if(done)return;done=true;clearTimeout(timer);delete window[cb];s.remove();err?reject(err):resolve(data)}window[cb]=d=>{if(!d||d.success===false)finish(new Error(d?.message||'API request failed.'));else finish(null,d)};s.onerror=()=>finish(new Error('Could not reach Apps Script endpoint.'));s.src=url+'?'+new URLSearchParams({...params,callback:cb,_ts:Date.now()});document.head.appendChild(s)})}
+function notify(id,msg,type='info'){const e=$(id);e.textContent=msg;e.className='notice show '+type}
+function clearNotice(id){const e=$(id);e.textContent='';e.className='notice'}
+function closeSaveSummary(){$('saveSummaryModal').classList.remove('open')}
+$('closeSaveSummary').onclick=closeSaveSummary;
+$('saveSummaryModal').addEventListener('click',e=>{if(e.target===$('saveSummaryModal'))closeSaveSummary()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSaveSummary()});
+function summaryRow(label,value,extraClass=''){return `<div class="save-modal-row"><span>${esc(label)}</span><strong class="${extraClass}">${value}</strong></div>`}
+function showSaveSummary(kind,data,details={}){
+  const title=kind==='service'?'Customer transaction saved':kind==='loan'?'QuickLoan transaction saved':'Internal movement saved';
+  $('saveSummaryTitle').textContent=title;
+  $('saveSummarySubtitle').textContent=data?.message||'The backend confirmed the update.';
+  const changes=data?.balanceChanges;
+  if(changes&&typeof changes==='object'){
+    const entries=Object.entries(changes).filter(([_,v])=>v&&Number.isFinite(Number(v.before))&&Number.isFinite(Number(v.after)));
+    $('saveSummaryBalances').innerHTML=entries.length?entries.map(([key,v])=>summaryRow(v.label||key,`${money(v.before)} <span class="muted">→</span> <span class="after">${money(v.after)}</span>`)).join(''):'<div class="muted">No balance changes were returned.</div>';
+    $('saveSummaryWarning').classList.add('hidden');$('saveSummaryWarning').textContent='';
+  }else{
+    $('saveSummaryBalances').innerHTML='<div class="muted">No before/after balance data was returned by the backend.</div>';
+    $('saveSummaryWarning').textContent='The save request was accepted, but this Apps Script deployment did not return a balance snapshot. Update the matching backend Code.gs file and redeploy it to enable verified before/after balances.';
+    $('saveSummaryWarning').classList.remove('hidden');
+  }
+  const rows=[];
+  if(kind==='service'){
+    rows.push(summaryRow('Customer',esc(details.customerName||'—')));
+    rows.push(summaryRow('Service',esc(details.service||'—')));
+    rows.push(summaryRow('Payment channel',esc(details.channel||'—')));
+    rows.push(summaryRow('Transaction amount',money(details.amount)));
+    const fee=data?.serviceFee??data?.calculatedFee;
+    rows.push(summaryRow('Service fee revenue',fee===undefined||fee===null?'Not returned by backend':money(fee),'fee'));
+    rows.push(summaryRow('Fee method',data?.feeMethod||(details.manualFee?'Manual':'Automatic')));
+    rows.push(summaryRow('Fee accounting','Recorded separately from cash/bank balances'));
+  }else if(kind==='loan'){
+    rows.push(summaryRow('Operation',esc(details.mode||data?.operation||data?.action||'—')));
+    rows.push(summaryRow(details.mode==='Repay'?'Principal repayment':'Principal borrowed',money(data?.principalAmount??details.amount??data?.amount)));
+    rows.push(summaryRow('Annual interest rate',`${Number(data?.interestRateAnnual??15)}%`));
+    if(details.mode==='Repay'){
+      rows.push(summaryRow('Longest accrued period',`${Number(data?.interestDays||0)} day(s)`));
+      rows.push(summaryRow('Interest charged',money(data?.interestAmount||0),'fee'));
+      rows.push(summaryRow('Total deducted from KBZ',money(data?.totalKbzDeduction??data?.totalRepayment),'fee'));
+    }else{
+      rows.push(summaryRow('Interest charged now',money(data?.interestAmount||0)));
+      rows.push(summaryRow('Amount added to KBZ',money(data?.totalKbzDeduction??details.amount)));
+    }
+    rows.push(summaryRow('Loan limit',money(data?.L_Loan)));
+    rows.push(summaryRow('Principal outstanding after',money(data?.Current_Loan)));
+
+    if(data?.loanId)rows.push(summaryRow('Reference ID',esc(data.loanId)));
+  }else{
+    rows.push(summaryRow('Type',esc(details.mode||'Transfer')));
+    rows.push(summaryRow(details.mode==='Spending'?'Spend from':details.mode==='Add cash'?'Add to account':'Transfer',details.mode==='Spending'||details.mode==='Add cash'?esc(details.from||'—'):esc(`${details.from||'—'} → ${details.to||'—'}`)));
+    rows.push(summaryRow('Movement amount',money(details.amount)));
+    rows.push(summaryRow('Service fee','Not applicable (internal movement)'));
+  }
+  $('saveSummaryDetails').innerHTML=rows.join('');
+  $('saveSummaryModal').classList.add('open');
+  $('closeSaveSummary').focus();
+}
+
+function titleCase(v){
+  // Preserve spaces while typing; capitalize the first letter after each space.
+  // Do not trim or collapse whitespace here, otherwise users cannot type the next word.
+  return String(v ?? '').toLowerCase()
+    .replace(/(^| )(\S)/g,(match,space,letter)=>space+letter.toLocaleUpperCase());
+}
+function cleanCustomerName(v){
+  return titleCase(String(v ?? '').trim().replace(/\s+/g,' '));
+}
+function phoneDigits(v){
+  let d=String(v ?? '').replace(/\D/g,'');
+  // Accept local 09..., international 959..., 00959..., or digits entered without a prefix.
+  if(d.startsWith('00959')) d=d.slice(5);
+  else if(d.startsWith('959')) d=d.slice(3);
+  else if(d.startsWith('09')) d=d.slice(2);
+  return d.slice(0,11);
+}
+function phoneFormat(v){
+  const d=phoneDigits(v);
+  if(!d) return '';
+  // Keep the requested display prefix and separate the subscriber number into groups of 3.
+  const groups=d.match(/.{1,3}/g) || [];
+  return '(+959) '+groups.join('-');
+}
+function validPhone(v){
+  const raw=String(v ?? '').trim();
+  if(!raw) return false;
+  const d=phoneDigits(raw);
+  return d.length>=1 && d.length<=11;
+}
+
+function normalizedName(v){return String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase()}
+function closeSuggestions(which){
+  const box=$(which==='phone'?'phoneSuggestions':'nameSuggestions');
+  if(box)box.classList.add('hidden');
+  if(suggestionFocus===which)suggestionFocus=null;
+}
+function chooseCustomerSuggestion(item){
+  $('customerName').value=cleanCustomerName(item.customerName||'');
+  $('phone').value=phoneFormat(item.phone||'');
+  closeSuggestions('name');closeSuggestions('phone');
+  $('customerName').focus();
+}
+function renderSuggestions(which){
+  const isPhone=which==='phone',box=$(isPhone?'phoneSuggestions':'nameSuggestions');
+  const raw=isPhone?$('phone').value:$('customerName').value;
+  const q=isPhone?phoneDigits(raw):normalizedName(raw);
+  if(!q){closeSuggestions(which);return}
+  const matches=customerSuggestions.filter(item=>{
+    if(isPhone)return phoneDigits(item.phone||'').startsWith(q);
+    return normalizedName(item.customerName||'').startsWith(q);
+  }).slice(0,8);
+  if(!matches.length){closeSuggestions(which);return}
+  box.innerHTML=matches.map((item,i)=>`<button type="button" class="suggestion-item" data-suggestion="${i}"><strong>${esc(item.customerName||'Unknown name')}</strong><small>${esc(phoneFormat(item.phone||''))}</small></button>`).join('');
+  box.querySelectorAll('[data-suggestion]').forEach(btn=>btn.addEventListener('mousedown',e=>{e.preventDefault();chooseCustomerSuggestion(matches[Number(btn.dataset.suggestion)])}));
+  box.classList.remove('hidden');suggestionFocus=which;
+}
+async function loadCustomerSuggestions(){
+  try{
+    const r=await jsonp(API.service,{action:'getPhoneSuggestions'},30000);
+    customerSuggestions=Array.isArray(r.suggestions)?r.suggestions:[];
+    renderSuggestions('phone');renderSuggestions('name');
+  }catch(error){
+    // The transaction form remains usable if suggestions cannot be loaded.
+    customerSuggestions=[];
+  }
+}
+
+function normalizeBank(v){let x=String(v||'').toLowerCase().replace(/[^a-z]/g,'');if(x.includes('true'))return'Truemoney';if(x.startsWith('aya'))return'Aya';if(x.startsWith('kbz'))return'KBZ';if(x.startsWith('wave'))return'Wave';if(x.startsWith('cb'))return'CB';if(x.startsWith('uab'))return'UAB';if(x.startsWith('mtb'))return'MTB';if(x.startsWith('aplus'))return'Aplus';if(x.startsWith('yoma'))return'Yoma';return BANKS.find(b=>b.toLowerCase()===x)||''}
+function fee(amount,type,bank){if(!Number.isFinite(amount)||amount<=0)return null;if(type==='Meter Bill')return 200;if(type==='Top Up'){const rates={Aya:2.5,Truemoney:3,MTB:.5};return rates[bank]==null?null:Math.round(amount*rates[bank]/100)}if(type==='Other')return null;if(amount<10000)return 0;if(type==='Cash In')return Math.ceil(amount/100000)*100;if(amount<=20000)return 100;if(amount<=30000)return 200;if(amount<=50000)return 300;if(amount<=100000)return 500;const tiers=[[150000,800],[200000,1000],[250000,1300],[300000,1500],[350000,1800],[400000,2000],[450000,2300],[500000,2500],[550000,2800],[600000,3000],[650000,3300],[700000,3500],[750000,3800],[800000,4000],[850000,4300],[900000,4500],[950000,4800],[1000000,5000],[1050000,5300],[1100000,5500],[1150000,5800],[1200000,6000],[1250000,6300],[1300000,6500],[1350000,6800],[1400000,7000],[1450000,7300],[1500000,7500]];if(amount<=1500000)return tiers.find(t=>amount<=t[0])[1];const rate=amount<3000000?500:amount<5000000?450:400;return Math.ceil((amount/100000*rate)/100)*100}
+function bankClass(bank){
+  return ({KBZ:'bank-kbz',Wave:'bank-wave',Aya:'bank-aya',CB:'bank-cb',UAB:'bank-uab',MTB:'bank-mtb',Truemoney:'bank-truemoney',Aplus:'bank-aplus',Yoma:'bank-yoma'})[bank] || '';
+}
+function buildBanks(){
+  const topUpAllowed=['Aya','Truemoney','MTB'];
+  const isTopUp=serviceType==='Top Up';
+  if(isTopUp&&!topUpAllowed.includes(selectedBank)) selectedBank='Aya';
+  $('bankHint').textContent=isTopUp
+    ? 'Top Up is available only through AYA (2.5%), Truemoney (3%) and MTB (0.5%). Other channels are disabled.'
+    : 'Choose the payment channel used for this transaction.';
+  $('banks').innerHTML=BANKS.map(b=>{
+    const disabled=isTopUp&&!topUpAllowed.includes(b);
+    return `<button type="button" class="bank ${bankClass(b)} ${b===selectedBank?'active':''}" data-bank="${b}" aria-pressed="${b===selectedBank}" ${disabled?'disabled aria-disabled="true"':''}>${b}</button>`;
+  }).join('');
+  $('banks').querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{selectedBank=b.dataset.bank;buildBanks();updatePreview()});
+}
+function backendServiceType(){
+  return ({'Cash In':'CashIn','Cash Out':'CashOut','Top Up':'TopUp','Meter Bill':'Meter','Other':'Other'})[serviceType] || serviceType;
+}
+async function updatePreview(){
+  const amount=num($('amount').value);
+  const overrideText=$('overrideFee').value.trim();
+  const override=overrideText===''?null:num(overrideText);
+  const token=++feeRequestToken;
+  $('servicePreview').textContent=serviceType+(['Top Up','Meter Bill','Other'].includes(serviceType)?' · '+direction:'');
+  $('amountPreview').textContent=Number.isFinite(amount)&&amount>0?money(amount):'—';
+  $('channelPreview').textContent=selectedBank;
+  $('feeTypePreview').textContent=override===null?'Automatic':'Manual override';
+
+  if(override!==null){
+    $('feePreview').textContent=Number.isFinite(override)&&override>=0?money(override):'Invalid manual fee';
+    return;
+  }
+  if(serviceType==='Other'){
+    automaticFeeValue=null;
+    $('feePreview').textContent='Manual fee required';
+    return;
+  }
+  if(!Number.isFinite(amount)||amount<=0){
+    automaticFeeValue=null;
+    $('feePreview').textContent='— MMK';
+    return;
+  }
+  $('feePreview').textContent='Calculating from backend…';
+  try{
+    const result=await jsonp(API.service,{
+      action:'calculateServiceFee',
+      amount:String(amount),
+      serviceType:backendServiceType(),
+      paymentChannel:selectedBank
+    },20000);
+    if(token!==feeRequestToken)return;
+    automaticFeeValue=Number(result.calculatedFee);
+    if(!Number.isFinite(automaticFeeValue))throw new Error('Backend returned an invalid calculated fee.');
+    $('feePreview').textContent=money(automaticFeeValue);
+  }catch(error){
+    if(token!==feeRequestToken)return;
+    automaticFeeValue=null;
+    $('feePreview').textContent='Fee unavailable';
+    $('feeTypePreview').textContent='Backend error';
+  }
+}
+function setService(type){serviceType=type;document.querySelectorAll('[data-service]').forEach(b=>b.classList.toggle('active',b.dataset.service===type));$('directionField').classList.toggle('hidden',!['Top Up','Meter Bill','Other'].includes(type));buildBanks();updatePreview()}
+document.querySelectorAll('[data-service]').forEach(b=>b.onclick=()=>setService(b.dataset.service));
+buildBanks();
+document.querySelectorAll('[data-direction]').forEach(b=>b.onclick=()=>{direction=b.dataset.direction;document.querySelectorAll('[data-direction]').forEach(x=>x.classList.toggle('active',x===b));updatePreview()});
+// Every MMK amount field uses grouped thousands while typing (e.g. 100,000).
+['amount','overrideFee','moveAmount','loanAmount'].forEach(id=>{
+  const field=$(id);
+  if(!field)return;
+  field.setAttribute('inputmode','numeric');
+  field.addEventListener('input',()=>{
+    formatNumberField(field);
+    if(id==='amount'||id==='overrideFee')updatePreview();
+  });
+  field.addEventListener('blur',()=>formatNumberField(field));
+});
+// Capitalize each word as the user types, and normalize once more on blur/save.
+$('customerName').addEventListener('input',()=>{
+  const el=$('customerName'), pos=el.selectionStart, before=el.value;
+  const after=titleCase(before);
+  if(after!==before){ el.value=after; try{el.setSelectionRange(pos,pos)}catch(_){} }
+});
+$('customerName').addEventListener('input',()=>{
+  const el=$('customerName'), pos=el.selectionStart, before=el.value;
+  const after=titleCase(before);
+  if(after!==before){ el.value=after; try{el.setSelectionRange(pos,pos)}catch(_){} }
+  renderSuggestions('name');
+});
+$('customerName').addEventListener('focus',()=>renderSuggestions('name'));
+$('customerName').addEventListener('blur',()=>{ setTimeout(()=>closeSuggestions('name'),160); $('customerName').value=cleanCustomerName($('customerName').value); });
+// Phone is normalized while typing so the visible value always follows (+959) 261-427-783.
+$('phone').addEventListener('input',()=>{
+  const el=$('phone'), before=el.value, after=phoneFormat(before);
+  if(after!==before){ el.value=after; try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){} }
+  renderSuggestions('phone');
+});
+$('phone').addEventListener('focus',()=>renderSuggestions('phone'));
+$('phone').addEventListener('blur',()=>{ setTimeout(()=>closeSuggestions('phone'),160); $('phone').value=phoneFormat($('phone').value); });
+$('saveService').onclick=async()=>{
+  clearNotice('serviceNotice');
+  const amount=num($('amount').value),override=$('overrideFee').value.trim();
+  const manual=override===''?'':num(override);
+  const name=cleanCustomerName($('customerName').value);
+  const phone=phoneFormat($('phone').value);
+  $('customerName').value=name;$('phone').value=phone;
+  if(!validPhone(phone))return notify('serviceNotice','Enter 1–11 digits after +959.','err');
+  if(!name)return notify('serviceNotice','Enter the customer name.','err');
+  if(!Number.isFinite(amount)||amount<=0)return notify('serviceNotice','Enter a valid amount.','err');
+  if(override!==''&&(!Number.isFinite(manual)||manual<0))return notify('serviceNotice','Manual fee must be 0 or greater.','err');
+  if(serviceType==='Top Up'&&!['Aya','Truemoney','MTB'].includes(selectedBank))return notify('serviceNotice','Top Up is configured only for AYA, Truemoney and MTB.','err');
+  if(serviceType==='Other'&&override==='')return notify('serviceNotice','Other service requires a manual fee.','err');
+
+  const btn=$('saveService');
+  btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const payload={
+      action:'saveTransaction',
+      requestId:'svc_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+      phone,
+      customerName:name,
+      amount:String(amount),
+      serviceType:backendServiceType(),
+      paymentDirection:(serviceType==='Cash Out'||(['Top Up','Meter Bill','Other'].includes(serviceType)&&direction==='Cash Out'))?'CashOut':'CashIn',
+      paymentChannel:selectedBank,
+      manualServiceFee:override,
+      note:$('note').value
+    };
+    const result=await jsonp(API.service,payload,45000);
+    if(result.duplicate){notify('serviceNotice','This transaction was already saved. No new balance change was made.','info');return;}
+    notify('serviceNotice','Saved successfully. Review the before/after balances in the confirmation popup.','ok');
+    showSaveSummary('service',result,{customerName:name,service:serviceType,channel:selectedBank,amount,manualFee:override!==''});
+    $('amount').value='';$('overrideFee').value='';$('note').value='';
+    updatePreview();refreshAll();loadCustomerSuggestions();
+  }catch(error){
+    notify('serviceNotice',error.message,'err');
+  }finally{
+    btn.disabled=false;btn.textContent='Save customer transaction';
+  }
+}
+function accountOptions(){return ['Cash',...BANKS]}
+function setMovementMode(mode){
+ movementMode=['Spending','Add cash'].includes(mode)?mode:'Transfer';
+ document.querySelectorAll('[data-movement-mode]').forEach(b=>b.classList.toggle('active',b.dataset.movementMode===movementMode));
+ const accounts=accountOptions(),fromValue=$('moveFrom').value,toValue=$('moveTo').value;
+ $('moveFrom').innerHTML=accounts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+ $('moveTo').innerHTML=accounts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+ $('moveFrom').value=accounts.includes(fromValue)?fromValue:'Cash';
+ $('moveTo').value=accounts.includes(toValue)?toValue:'KBZ';
+ $('moveToField').classList.toggle('hidden',movementMode!=='Transfer');
+ $('moveAccountsGrid').classList.toggle('single',movementMode!=='Transfer');
+ $('moveFromLabel').textContent=movementMode==='Spending'?'Spend from account':movementMode==='Add cash'?'Add to account':'From account';
+ $('movementModeHint').textContent=movementMode==='Spending'?'Spending subtracts money from the selected Cash or bank account. It does not add money to another account.':movementMode==='Add cash'?'Add cash increases the selected Cash or bank balance. No other account is reduced.':'Transfer supports Cash to Bank, Bank to Cash, or Bank to a different Bank account.';
+ $('movementExplanation').textContent=movementMode==='Spending'?'Spending: only the selected source balance decreases. No other account is credited.':movementMode==='Add cash'?'Add cash: the selected Cash or bank balance increases. No other account is affected.':'Transfer: the source account decreases and the destination account increases. You can transfer Cash ↔ Bank or Bank → a different Bank account.';
+ $('saveMovement').textContent=movementMode==='Spending'?'Save spending':movementMode==='Add cash'?'Add cash':'Save transfer';
+}
+function initMoveSelects(){const opts=accountOptions().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('moveFrom').innerHTML=opts;$('moveTo').innerHTML=opts;$('moveFrom').value='Cash';$('moveTo').value='KBZ';setMovementMode('Transfer')}
+document.querySelectorAll('[data-movement-mode]').forEach(b=>b.onclick=()=>setMovementMode(b.dataset.movementMode));
+$('saveMovement').onclick=async()=>{
+ const amount=num($('moveAmount').value),from=$('moveFrom').value,to=movementMode==='Transfer'?$('moveTo').value:'';
+ if(!Number.isFinite(amount)||amount<=0)return notify('movementNotice','Enter a valid amount.','err');
+ if(movementMode==='Transfer'&&from===to)return notify('movementNotice','Choose two different accounts. Transfers between the same account are not allowed.','err');
+ const operation=movementMode==='Spending'?(from==='Cash'?'CashExpense':'BankExpense'):movementMode==='Add cash'?(from==='Cash'?'CashAdd':'BankAdd'):(from==='Cash'?'CashToBank':to==='Cash'?'BankToCash':'BankToBank');
+ try{
+  $('saveMovement').disabled=true;$('saveMovement').textContent='Saving…';
+  const r=await jsonp(API.movement,{action:'saveInternalTransfer',movementMode,amount:String(amount),operation,channelFrom:from,channelTo:movementMode==='Spending'?'Spending':movementMode==='Add cash'?'Added':to,note:$('moveNote').value});
+  notify('movementNotice','Saved successfully. Review the before/after balances in the confirmation popup.','ok');
+  showSaveSummary('movement',r,{amount,from,to,mode:movementMode});
+  $('moveAmount').value='';$('moveNote').value='';refreshAll();loadMovementHistory();
+ }catch(e){notify('movementNotice',e.message,'err')}
+ finally{$('saveMovement').disabled=false;$('saveMovement').textContent=movementMode==='Spending'?'Save spending':movementMode==='Add cash'?'Add cash':'Save transfer'}
+};
+async function loadMovementHistory(){
+ const body=$('movementHistoryRows');if(!body)return;body.innerHTML='<tr><td colspan="9" class="empty">Loading internal movement history…</td></tr>';
+ try{
+  const r=await jsonp(API.movement,{action:'getMovementHistory'},45000);const rows=(r.history||[]).filter(x=>String(x.status||'ACTIVE').trim().toUpperCase()!=='REVERSED');
+  body.innerHTML=rows.length?rows.map(x=>{
+   const cashChange=x.cashBefore!==''&&x.cashAfter!==''?`${money(x.cashBefore)} → ${money(x.cashAfter)}`:'—';
+   const bankEntries=[];if(x.bankChannel&&x.bankBefore!==''&&x.bankAfter!=='')bankEntries.push(`${esc(x.bankChannel)}: ${money(x.bankBefore)} → ${money(x.bankAfter)}`);if(x.destinationBank&&x.destinationBankBefore!==''&&x.destinationBankAfter!=='')bankEntries.push(`${esc(x.destinationBank)}: ${money(x.destinationBankBefore)} → ${money(x.destinationBankAfter)}`);const bankChange=bankEntries.length?bankEntries.join('<br>'):'—';
+   const bankNames=[x.bankChannel,x.destinationBank].filter(Boolean).join(' → ')||'—';
+   return `<tr><td>${esc(x.dateTime||'Earlier record · date not stored')}</td><td><span class="tag">${esc(x.movementType||'')}</span></td><td><strong>${money(x.amount)}</strong></td><td>${esc(x.sourceAccount||'')}</td><td>${esc(x.destinationAccount||'')}</td><td>${cashChange}</td><td>${bankNames}</td><td>${bankChange}</td><td>${esc(x.note||'')}</td></tr>`;
+  }).join(''):'<tr><td colspan="9" class="empty">No internal movements have been recorded yet.</td></tr>';
+  clearNotice('movementHistoryNotice');
+ }catch(e){body.innerHTML=`<tr><td colspan="9" class="empty">Could not load internal movement history: ${esc(e.message)}</td></tr>`;notify('movementHistoryNotice',e.message,'err')}
+}
+$('movementHistoryRefresh').onclick=loadMovementHistory;
+async function loadBalances(){clearNotice('balanceNotice');try{const [c,b]=await Promise.all([jsonp(API.cash,{action:'getCashBalance'}),jsonp(API.channel,{action:'getChannels'})]);const cash=Number(c.balance??c.total??c.cashBalance??0);const raw=b.balances||b.channels||b.data||b;balances={};BANKS.forEach(k=>{balances[k]=Number(raw[k]??raw[k.toLowerCase()]??0)});const bankTotal=BANKS.reduce((s,k)=>s+balances[k],0);$('cashBalance').textContent=money(cash);$('bankTotal').textContent=money(bankTotal);$('grandTotal').textContent=money(cash+bankTotal);$('balanceList').innerHTML=[['Cash',cash],...BANKS.map(k=>[k,balances[k]])].map(([k,v])=>`<div class="balance-item"><b>${k}</b><strong>${money(v)}</strong></div>`).join('');return{cash,bankTotal}}catch(e){notify('balanceNotice',e.message,'err');throw e}}
+async function loadLoan(){try{const r=await jsonp(API.loan,{action:'getLoanSummary'});const limit=Number(r.L_Loan??r.limit??0),current=Number(r.Current_Loan??r.currentLoan??0),available=limit-current;$('loanLimit').textContent=money(limit);$('loanCurrent').textContent=money(current);$('loanAvailable').textContent=money(available);$('loanAvailableLarge').textContent=money(available);if($('loanInterestEstimate'))$('loanInterestEstimate').textContent=money(r.Estimated_Accrued_Interest||0)}catch(e){$('loanAvailable').textContent='Unavailable';$('loanAvailableLarge').textContent='Unavailable';if($('loanInterestEstimate'))$('loanInterestEstimate').textContent='Unavailable'}}
+document.querySelectorAll('[data-loan]').forEach(b=>b.onclick=()=>{loanMode=b.dataset.loan;document.querySelectorAll('[data-loan]').forEach(x=>x.classList.toggle('active',x===b));$('saveLoan').textContent=loanMode==='Borrow'?'Confirm borrowing':'Confirm repayment'});
+$('saveLoan').onclick=async()=>{const amount=num($('loanAmount').value);if(!Number.isFinite(amount)||amount<=0)return notify('loanNotice','Enter a valid amount.','err');try{$('saveLoan').disabled=true;const r=await jsonp(API.loan,{action:loanMode==='Borrow'?'borrow':'repay',type:loanMode,operation:loanMode,amount:String(amount)});notify('loanNotice',r.message||loanMode+' successful.','ok');showSaveSummary('loan',r,{mode:loanMode,amount});$('loanAmount').value='';await loadLoan();await loadBalances()}catch(e){notify('loanNotice',e.message,'err')}finally{$('saveLoan').disabled=false}};
+async function loadHistory(){const body=$('historyRows');body.innerHTML='<tr><td colspan="8" class="empty">Loading…</td></tr>';try{const r=await jsonp(API.service,{action:'getTransactions'});historyData=r.transactions||r.data||[];renderHistory()}catch(e){body.innerHTML='<tr><td colspan="8" class="empty">Could not load history. '+e.message+'</td></tr>'}}
+function renderHistory(){const q=$('historySearch').value.toLowerCase(),date=$('historyDate').value;const rows=historyData.filter(x=>{const text=[x.customerName,x.Customer_Name,x.phone,x.Phone_Number].join(' ').toLowerCase();const d=String(x.created_at||x.date||'').slice(0,10);return(!q||text.includes(q))&&(!date||d===date)});$('historyRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.created_at||x.date||'')}</td><td>${esc(x.customerName||x.Customer_Name||'')}</td><td>${esc(x.phone||x.Phone_Number||'')}</td><td>${esc(x.serviceType||x.service||x['CashIn/CashOut/TopUp/Meter/Other']||x.status||'')}</td><td>${esc(x.provider||x.Payment_Channel||'')}</td><td>${money(x.amount??x.Amount)}</td><td>${money(x.cost??x.Service_Fee)}</td><td><span class="tag">Saved</span></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No matching customer transactions.</td></tr>'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('historySearch').oninput=renderHistory;$('historyDate').onchange=renderHistory;
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='history')loadHistory();if(p==='internal')loadMovementHistory();if(p==='balances'||p==='loan')refreshAll()}
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+async function refreshAll(){try{await loadBalances()}catch(_){}await loadLoan()}
+$('refreshBtn').onclick=refreshAll;$('balanceRefresh').onclick=refreshAll;$('historyRefresh').onclick=loadHistory;
+// Christmas styling is automatic from December 24 through December 26
+// using Bangkok local calendar dates. Outside that window, the normal theme applies.
+function applySeasonalTheme(){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const month=Number(parts.find(x=>x.type==='month')?.value);
+  const day=Number(parts.find(x=>x.type==='day')?.value);
+  document.body.classList.toggle('theme-christmas',month===12&&day>=24&&day<=26);
+}
+
+// Welcome glitter-bomb surprise: plays once each time the site is opened.
+function showArrivalSurprise(){
+  const overlay=$('arrivalSurprise'),field=$('arrivalGlitter');
+  if(!overlay||!field)return;
+  const colors=['#f6d36f','#fff2bd','#c83b4b','#ffffff','#a51f32','#e9b8c1'];
+  field.innerHTML='';
+  for(let i=0;i<105;i++){
+    const piece=document.createElement('i');
+    const angle=Math.random()*Math.PI*2;
+    const distance=120+Math.random()*Math.max(window.innerWidth,window.innerHeight)*.62;
+    piece.style.setProperty('--dx',`${Math.cos(angle)*distance}px`);
+    piece.style.setProperty('--dy',`${Math.sin(angle)*distance}px`);
+    piece.style.setProperty('--size',`${3+Math.random()*6}px`);
+    piece.style.setProperty('--shape',Math.random()>.45?'50%':'2px');
+    piece.style.setProperty('--spark',colors[Math.floor(Math.random()*colors.length)]);
+    piece.style.setProperty('--duration',`${1.5+Math.random()*1.5}s`);
+    piece.style.setProperty('--delay',`${Math.random()*.22}s`);
+    field.appendChild(piece);
+  }
+  overlay.classList.add('show');
+  const close=()=>{overlay.classList.remove('show');field.innerHTML='';};
+  $('arrivalClose').onclick=close;
+  overlay.onclick=e=>{if(e.target===overlay)close()};
+  const escHandler=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',escHandler)}};
+  document.addEventListener('keydown',escHandler);
+  window.setTimeout(close,6500);
+}
+
+function applyChristmasMode(mode){
+  const night=mode==='night';
+  document.body.classList.remove('theme-dark');
+  document.body.classList.toggle('theme-christmas-night',night);
+  localStorage.setItem('linlett-christmas-mode',night?'night':'day');
+  $('baseThemeBtn').textContent=night?'☀ Christmas Day':'☾ Christmas Night';
+}
+function applySeasonalTheme(){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const month=Number(parts.find(x=>x.type==='month')?.value);
+  const day=Number(parts.find(x=>x.type==='day')?.value);
+  const active=month===12&&day>=24&&day<=26;
+  document.body.classList.toggle('theme-christmas',active);
+  $('baseThemeBtn').classList.toggle('hidden',!active);
+  if(active) applyChristmasMode(localStorage.getItem('linlett-christmas-mode')||'day');
+  else document.body.classList.remove('theme-christmas-night','theme-dark');
+}
+$('baseThemeBtn').onclick=()=>applyChristmasMode(document.body.classList.contains('theme-christmas-night')?'day':'night');
+applySeasonalTheme();
+
+// Keep the decoration at document level so it floats above the app without affecting layout.
+(()=>{
+ const hanger=document.getElementById('christmasHanger');
+ if(!hanger) return;
+ if(hanger.parentElement!==document.body) document.body.appendChild(hanger);
+ const swing=hanger.querySelector('.tree-swing');
+ if(!swing) return;
+
+ // Frame-rate independent pendulum simulation. Cursor movement adds an impulse,
+ // just like a gust of wind; it never sets the tree's angle directly.
+ let angle=0, velocity=0, scale=1, scaleVelocity=0;
+ let lastX=null, lastY=null, lastTime=0, wasNear=false, lastBrushAt=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const maxAngle=0.78;             // about 45 degrees
+ const maxAngularVelocity=0.19;
+ const gravity=0.0045;            // calibrated per 60 Hz frame
+ const damping=0.985;             // air resistance per 60 Hz frame
+
+ function christmasActive(){
+   return document.body.classList.contains('theme-christmas');
+ }
+ function pointerMove(e){
+   if(!christmasActive()){
+     lastX=e.clientX;lastY=e.clientY;wasNear=false;return;
+   }
+   if(lastX===null){lastX=e.clientX;lastY=e.clientY;return;}
+   const dx=e.clientX-lastX, dy=e.clientY-lastY;
+   lastX=e.clientX;lastY=e.clientY;
+
+   // Treat the cursor as a gust that crosses the tree, not a magnet that
+   // continuously steers it. One entry creates one physical impulse.
+   const r=swing.getBoundingClientRect();
+   const pad=22;
+   const near=e.clientX>=r.left-pad && e.clientX<=r.right+pad &&
+              e.clientY>=r.top-pad && e.clientY<=r.bottom+pad;
+   const entered=near&&!wasNear;
+   wasNear=near;
+   const speed=Math.hypot(dx,dy);
+   const now=performance.now();
+   if(entered && speed>1.5 && now-lastBrushAt>420){
+     lastBrushAt=now;
+     // Impulse depends on the direction/speed of the crossing, then the
+     // pendulum is completely free to swing under gravity and damping.
+     const lever=clamp((e.clientY-r.top)/Math.max(1,r.height),0.2,1.25);
+     const horizontal=clamp(dx,-90,90);
+     const vertical=clamp(dy,-60,60);
+     const impulse=(-horizontal*0.0032*lever)+(vertical*0.00075);
+     velocity=clamp(velocity+impulse,-maxAngularVelocity,maxAngularVelocity);
+     scaleVelocity+=clamp(speed/650,0.018,0.085);
+   }
+ }
+ document.addEventListener('pointermove',pointerMove,{passive:true});
+ document.addEventListener('pointerleave',()=>{lastX=null;lastY=null;wasNear=false;},{passive:true});
+
+ function animate(now){
+   const dt=lastTime?clamp((now-lastTime)/16.6667,0.5,2.5):1;
+   lastTime=now;
+   if(christmasActive()){
+     // Tiny ambient air current keeps the tree gently alive while idle.
+     const breeze=Math.sin(now/1700)*0.000075;
+     const acceleration=(-gravity*Math.sin(angle)+breeze)*dt;
+     velocity=(velocity+acceleration)*Math.pow(damping,dt);
+     angle=clamp(angle+velocity*dt,-maxAngle,maxAngle);
+     if(Math.abs(angle)>=maxAngle) velocity*=-0.45;
+
+     // Scale has its own damped spring, independent from the cursor.
+     const scaleAcceleration=(1-scale)*0.018-0.105*scaleVelocity;
+     scaleVelocity+=scaleAcceleration*dt;
+     scale+=scaleVelocity*dt;
+     scale=clamp(scale,1,1.28);
+     swing.style.transform=`rotate(${angle*180/Math.PI}deg) scale(${scale})`;
+   }else{
+     // Reset quietly outside the seasonal window.
+     angle*=0.94;velocity*=0.9;scale+=(1-scale)*0.12;scaleVelocity*=0.8;
+     swing.style.transform=`rotate(${angle*180/Math.PI}deg) scale(${scale})`;
+   }
+   requestAnimationFrame(animate);
+ }
+ requestAnimationFrame(animate);
+})();
+showArrivalSurprise();
+buildBanks();initMoveSelects();updatePreview();refreshAll();loadCustomerSuggestions();
+</script>
+</body>
+</html>
+
+<!-- <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#252724">
 <title>LinLett | Service Desk</title>
 <style>  
@@ -505,4 +1329,4 @@ if(localStorage.getItem('linlett-theme')==='dark')document.body.classList.add('t
 buildBanks();initMoveSelects();updatePreview();refreshAll();loadCustomerSuggestions();
 </script>
 </body>
-</html>s
+</html>s -->
