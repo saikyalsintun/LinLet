@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a51f32">
 <title>LinLett | Service Desk</title>
+<link rel="icon" type="image/png" href="img/LinLett.png">
+<link rel="apple-touch-icon" href="img/LinLett.png">
 <style>  
 :root{--bg:#f3f4f1;--card:#fff;--ink:#242722;--muted:#70756d;--gold:#d0a557;--line:#e3e6df;--green:#17784e;--red:#b42318;--dark:#252724;--shadow:0 8px 28px #1c211b0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -195,9 +197,23 @@ body.theme-christmas-night .bank{filter:none}
 @keyframes twinkle{from{opacity:.35;transform:scale(.75) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(25deg)}}
 @media(prefers-reduced-motion:reduce){.arrival-surprise.show,.arrival-card,.arrival-glitter i{animation:none!important}.arrival-glitter i{display:none}}
 
+
+/* LinLett brand logo and lightweight loading screen */
+.brand-logo{width:44px;height:44px;object-fit:contain;display:block;flex:0 0 auto;border-radius:10px}
+.loading-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;background:var(--bg,#f3f4f1);color:var(--ink,#242722);opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
+.loading-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loading-screen img{width:64px;height:64px;object-fit:contain;animation:linlettLogoBounce 1s ease-in-out infinite;filter:drop-shadow(0 5px 8px #00000018)}
+.loading-screen span{font-size:12px;font-weight:750;letter-spacing:.08em;color:var(--muted,#70756d)}
+@keyframes linlettLogoBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@media(prefers-reduced-motion:reduce){.loading-screen img{animation:none}.loading-screen{transition:none}}
+
 </style>
 </head>
 <body>
+<div class="loading-screen" id="loadingScreen" aria-label="Loading LinLett" role="status">
+ <img src="img/LinLett.png" alt="LinLett logo">
+ <span>LINLETT SERVICE DESK</span>
+</div>
 <div class="app">
 <header class="topbar">
  <div class="christmas-hanger" id="christmasHanger" aria-hidden="true">
@@ -219,7 +235,7 @@ body.theme-christmas-night .bank{filter:none}
    </svg>
   </div>
  </div>
- <div class="brand"><div class="logo">LL</div><div><h1>LinLett Service Desk</h1><p>Money transfer · Payments · Internal balances</p></div></div>
+ <div class="brand"><img class="brand-logo" src="img/LinLett.png" alt="LinLett logo"><div><h1>LinLett Service Desk</h1><p>Money transfer · Payments · Internal balances</p></div></div>
  <div class="top-actions"><a class="btn" href="https://script.google.com/macros/s/AKfycbxgdC_BYGZi-M2tpFKh6F2SeKoHzKrZ4RQNWNqqFl1P14uBMacgmFIGQLo1p7cfP08C/exec" target="_blank" rel="noopener">Dashboard ↗</a><button class="btn" id="baseThemeBtn">☾ Christmas Night</button><button class="btn" id="refreshBtn">↻ Refresh</button></div>
 </header>
 <div class="layout">
@@ -818,9 +834,12 @@ applySeasonalTheme();
 })();
 showArrivalSurprise();
 buildBanks();initMoveSelects();updatePreview();refreshAll();loadCustomerSuggestions();
+// Hide the visual loader after the document and local assets have finished loading.
+(()=>{const screen=document.getElementById('loadingScreen');if(!screen)return;const hide=()=>{setTimeout(()=>screen.classList.add('is-hidden'),350)};if(document.readyState==='complete')hide();else window.addEventListener('load',hide,{once:true});})();
 </script>
 </body>
 </html>
+
 <!-- 
 <!doctype html>
 <html lang="en">
